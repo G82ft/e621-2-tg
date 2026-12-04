@@ -17,8 +17,7 @@ def get_logger(name: str) -> logging.Logger:
     handler = FileHandler(f'{LOG_PATH}/log.csv')
     handler.setFormatter(
         CsvFormatter(
-            attrs=('asctime', 'levelname', 'name', 'message', 'created'),
-            datefmt='%d.%m.%y %H:%M:%S'
+            attrs=('asctime', 'levelname', 'name', 'message', 'created')
         )
     )
     handler.setLevel(LOG_LEVEL)
@@ -28,7 +27,7 @@ def get_logger(name: str) -> logging.Logger:
     handler.setFormatter(
         logging.Formatter(
             '[{asctime}] {levelname:<8} {name:<9} {message}',  # TODO: hardcoded width
-            style='{', datefmt='%d.%m.%y %H:%M:%S'
+            style='{'
         )
     )
     handler.setLevel(LOG_LEVEL)

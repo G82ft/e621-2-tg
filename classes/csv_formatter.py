@@ -4,6 +4,7 @@ from logging import Formatter, LogRecord
 
 
 class CsvFormatter(Formatter):
+    """Formats logs as CSV with excel-tab dialect."""
     def __init__(self, attrs: tuple[str, ...] = ('message',), datefmt: str = None) -> None:
         super().__init__(f"{{{'} {'.join(attrs)}}}", style='{', datefmt=datefmt)
         self.attrs: tuple = attrs

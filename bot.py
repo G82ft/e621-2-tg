@@ -25,15 +25,19 @@ async def main():
     reached_end: bool = False
 
     async with bot:
+        # Fetching scheduled history
         scheduled: list = (await bot.invoke(GetScheduledHistory(
             peer=await bot.resolve_peer(config.get("peer")),
             hash=0
         ))).messages
 
+        # Getting the configured schedule
         schedule = config.get_schedule(datetime.now())
+        
+
+        # Next date after the latest scheduled post (if there is one)
         if (i := len(scheduled)) > 0:
             schedule = config.get_schedule(datetime.fromtimestamp(scheduled[0].date))
-
         schedule_date: datetime = next(schedule)
 
         posts = get_posts(config.get("tags"))
@@ -65,6 +69,14 @@ async def main():
 
 
 async def send_post(post: str, schedule_date: datetime) -> bool:
+    """Schedule a post.
+
+    If the post parameter is sample, then uses the send_sample function.
+    If the post parameter is preview or link, uses the send_link function.
+
+    :param post: Post link
+    :param schedule_date: Date at which the post will be scheduled
+    :return: True if the post was successfully scheduled"""
     logger.debug(f'Scheduling post "{post}" at {schedule_date}')
 
     if config.get("post") == 'sample':
@@ -74,6 +86,16 @@ async def send_post(post: str, schedule_date: datetime) -> bool:
 
 
 async def send_sample(post: str, schedule_date: datetime) -> bool:
+    """Schedule a post with a sample image attached.
+
+    If a sample is not available and a fallback option is provided, uses the send_link function.
+    If a fallback option is not provided, skips the post.
+    In any case, if sample is not available, the function logs the post.
+
+    :param post: Post link
+    :param schedule_date: Date at which the post will be scheduled
+    :return: True if the post was successfully scheduled
+    """
     try:
         await bot.send_photo(config.get("peer"), post, post, schedule_date=schedule_date)
     except WebpageMediaEmpty:
@@ -90,6 +112,13 @@ async def send_sample(post: str, schedule_date: datetime) -> bool:
 
 
 async def send_link(post: str, schedule_date: datetime, preview: bool) -> bool:
+    """Schedule a text post with a link.
+
+    :param post: Post link
+    :param schedule_date: Date at which the post will be scheduled
+    :param preview: Use the built-in preview?
+    :return: True if the post was successfully scheduled
+    """
     await bot.send_message(
         config.get("peer"), post,
         disable_web_page_preview=not preview,

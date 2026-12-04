@@ -2,7 +2,8 @@ from unittest import TestCase
 
 
 class Anything:
-    def __eq__(self, _):
+    """Anything class. When you check if the instance of this class is equal, it will always return True."""
+    def __eq__(self, _) -> bool:
         return True
 
 
