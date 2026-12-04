@@ -89,7 +89,7 @@ python3 validator.py [config]
 
 There are two ways to get an image:
 - Build from source code
-- Load exported image from the [releases page](/releases)
+- Load exported image from the [releases page](https://github.com/G82ft/e621-2-tg/releases)
 
 ### Building from source code
 
