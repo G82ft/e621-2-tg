@@ -118,12 +118,6 @@ def resolve_key(data: dict, key: str):
     return resolve_key(data[key.split(':')[0]], key[key.index(':') + 1:])
 
 
-def get_tags(post: dict) -> tuple[str]:
-    return tuple(
-        post["tags"] + post["stats"] + post["flags"]
-    )
-
-
 class Test(TestCase):
     post: dict = {
         'id': 0,

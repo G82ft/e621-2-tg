@@ -95,27 +95,22 @@ There are two ways to get an image:
 
 Clone the repository:
 ```shell
-git clone https://github.com/G82ft/e926-2-tg.git
-```
-
-Checkout e621:
-```shell
-git checkout -B e621 origin/e621
+git clone https://github.com/G82ft/e621-2-tg.git
 ```
 
 After that, [config](#config)ure the bot.
 
 Finally, build the image:
 ```shell
-cd e926-2-tg/
+cd e621-2-tg/
 docker build . -t e621-2-tg
 ```
 
 ### Loading exported image
 
-Download the image from the [releases page](/releases). To load the image use:
+Download the image from the [releases page](https://github.com/G82ft/e621-2-tg/releases). To load the image use:
 ```shell
-docker load -i e926-2-tg_v1.1.tar
+docker load -i e621-2-tg_v1.2.tar
 ```
 
 Default config will be provided in this image. The only way to change it is to attach to the container running this image.
@@ -129,7 +124,7 @@ When running, you must specify [timezone](https://en.wikipedia.org/wiki/List_of_
 ```shell
 docker run -e "TZ=Europe/London" -e "PHONE=1234567890" e621-2-tg
 ```
-Also, you can specify [LOG_LEVEL](https://docs.python.org/3.11/library/logging.html#logging-levels).
+Additionally, you can specify [LOG_LEVEL](https://docs.python.org/3.11/library/logging.html#logging-levels).
 
 
 ## Scheduling
@@ -143,7 +138,7 @@ The bot checks daily if the schedule limit is reached. If not, it will add posts
 
 Blacklist is made by hand to support multiple entries. It works as one on [e621.net](https://e621.net/help/blacklist), but tag syntax differs a bit.
 
-It supports `-` (not) operator, but does not support the `~` (or), `*` (wildcard) and `...` (range) operators. [^3]
+It supports `-` (not) and `*` (wildcard) operators, but does not support the `~` (or), `(` parenthesis `)`,  and `...` (range) operators. [^3]
 
 All tags in `"tags"` can be written without any prefixes.
 ```json
@@ -151,28 +146,77 @@ All tags in `"tags"` can be written without any prefixes.
     "id": 123456,
     "created_at": "...",
     "updated_at": "...",
-    "tags": {
-        "general": ["..."],
-        "artist": ["..."],
-        "copyright": ["..."],
-        "character": ["..."],
-        "species": ["..."],
-        "invalid": ["..."],
-        "meta": ["..."],
-        "lore": ["..."]
-    },
     "change_seq": 123456,
-    "rating": "s",
-    "fav_count": 123456,
-    "approver_id": 123456,
+    "files": {
+      "meta": {
+        "md5": "...",
+        "ext": "...",
+        "size": 123456,
+        "duration": 123.456,
+        "has_sample": false
+      },
+      "original": {
+        "width": 123456,
+        "height": 123456,
+        "url": "..."
+      },
+      "preview": {
+        "width": 123456,
+        "height": 123456,
+        "jpg": "...",
+        "webp": "..."
+      },
+      "sample": {
+        "width": 123456,
+        "height": 123456,
+        "jpg": "...",
+        "webp": "..."
+      }
+    },
     "uploader_id": 123456,
+    "uploader_name": "...",
+    "approver_id": 123456,
+    "stats": {
+      "score": {
+        "up": 123456,
+        "down": -123456,
+        "total": 123456
+      },
+      "fav_count": 123456,
+      "is_favorited": false,
+      "vote": 123456,
+      "comment_count": 123456,
+      "hotness": 123.456
+    },
+    "flags": {
+      "pending": false,
+      "flagged": false,
+      "note_locked": false,
+      "status_locked": false,
+      "rating_locked": false,
+      "deleted": false
+    },
+    "has": {
+      "parent": false,
+      "children": false,
+      "active_children": false,
+      "notes": false,
+      "sample": false
+    },
+    "relationships": {
+      "parent_id": 123456,
+      "children": [ 123456 ]
+    },
+    "pools": [ 123456 ],
+    "rating": "...",
+    "locked_tags": [ "..." ],
+    "sources": [ "..." ],
     "description": "...",
-    "comment_count": 123456,
-    "has_notes": false
-}
+    "tags": [ "..." ]
+  }
 ```
 
-Post-related tags like `rating` must be written like this:
+Post-related tags must be written like this:
 ```json
 {
     "blacklist": [
@@ -185,8 +229,8 @@ For example:
 ```json
 {
     "blacklist": [
-        "-id:123456 fav_count:123456",
-        "approver_id:123456"
+        "-id:123456 stats:fav_count:123456",
+        "approver_id:123456 has:parent:false"
     ]
 }
 ```
@@ -209,4 +253,4 @@ Logs are stored in `app/logs/`. There are two files:
 [^3]: [e621 search cheatsheet](https://e621.net/help/cheatsheet)
 [^4]: [e621 limits](https://e621.net/help/api#posts_list)
 [^5]: [Telegram limits](https://limits.tginfo.me/)
-[^6]: [`datetime` — Python 3.11 documentation](https://docs.python.org/3.11/library/datetime.html#timedelta-objects)
+[^6]: [`datetime` — Python 3.12 documentation](https://docs.python.org/3.12/library/datetime.html#timedelta-objects)
