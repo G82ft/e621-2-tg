@@ -1,6 +1,6 @@
-# e926-to-tg
+# e621-to-tg
 
-Telegram userbot for scheduling image posts from [e926.net](https://e926.net).
+Telegram userbot for scheduling image posts from [e621.net](https://e621.net).
 
 ## Table of contents
 1. [Dependencies](#dependencies)
@@ -63,7 +63,7 @@ DEFAULT = {
 |  Argument name   |    Type     |                         Acceptable values                          | Explanation                                                                                                                                                                     |
 |:----------------:|:-----------:|:------------------------------------------------------------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |      `peer`      |    `str`    |                       String without spaces                        | Username of peer to whom bot will send the posts[^2]                                                                                                                            |
-|      `tags`      |    `str`    |             String with valid tags separated by spaces             | String that represents a search on e926[^3]. If you want to send favourites in the order they were added, specify `fav:!{user_id}` as the only tag.                             |
+|      `tags`      |    `str`    |             String with valid tags separated by spaces             | String that represents a search on e621[^3]. If you want to send favourites in the order they were added, specify `fav:!{user_id}` as the only tag.                             |
 |      `post`      |    `str`    |                `"sample"`, `"preview"` or `"link"`                 | Specifies format for sending posts. `"sample"` will send photo with link as caption, `"preview"` will use internal Telegram preview and `"link"` will send link without preview |
 |   `no_sample`    |    `str`    |                 `"skip"`, `"preview"` or `"link"`                  | Specifies fallback option if there is no sample for this post. Same meaning as values in `post`. Will be ignored if `post` is not `"sample"`                                    |
 |  `use_last_id`   |   `bool`    |                         `true` or `false`                          | Starts with the last ID from the previous planning if `true`                                                                                                                    |
@@ -72,7 +72,7 @@ DEFAULT = {
 |    `end_page`    |    `int`    |         Integer from 1 to 750[^4] representing page number         | Ignores all posts until this page is reached (not accurate, take a page before the one you want to start with, and fine-tune with `start_id`)                                   |
 |   `start_page`   |    `int`    |         Integer from 1 to 750[^4] representing page number         | Schedules all posts until this page is reached (not accurate, take a page after the one you want to end with, and fine-tune with `end_id`)                                      |
 | `schedule_limit` |    `int`    |                     Integer from 1 to 100 [^5]                     | Maximum numbers of scheduled messages (includes those already scheduled)                                                                                                        |
-|   `blacklist`    | `list[str]` |        List of strings with valid tags separated by spaces         | Same as blacklist on [e926.net](https://e926.net/help/blacklist) with some [minor changes](#blacklist)                                                                          |
+|   `blacklist`    | `list[str]` |        List of strings with valid tags separated by spaces         | Same as blacklist on [e621.net](https://e621.net/help/blacklist) with some [minor changes](#blacklist)                                                                          |
 |    `schedule`    |    `str`    |            String representing time in format HH:MM:SS             | Daily posting [schedule](#scheduling)                                                                                                                                           |
 | `time_tolerance` |    `int`    |        Integer from 0 to 3600*24 [^6] representing seconds         | Tolerance for detecting already scheduled posts (Telegram clients tend to use current seconds by default when scheduling)                                                       |
 |    `reversed`    |   `bool`    |                         `true` or `false`                          | Reverses the posts if `true`. This significantly slow down the scheduling, since all posts must be fetched before reversing                                                     |
@@ -89,28 +89,28 @@ python3 validator.py [config]
 
 There are two ways to get an image:
 - Build from source code
-- Load exported image from the [releases page](/releases)
+- Load exported image from the [releases page](https://github.com/G82ft/e621-2-tg/releases)
 
 ### Building from source code
 
 Clone the repository:
 ```shell
-git clone https://github.com/G82ft/e926-2-tg.git
+git clone https://github.com/G82ft/e621-2-tg.git
 ```
 
 After that, [config](#config)ure the bot.
 
 Finally, build the image:
 ```shell
-cd e926-2-tg/
-docker build . -t e926-2-tg
+cd e621-2-tg/
+docker build . -t e621-2-tg
 ```
 
 ### Loading exported image
 
-Download the image from the [releases page](/releases). To load the image use:
+Download the image from the [releases page](https://github.com/G82ft/e621-2-tg/releases). To load the image use:
 ```shell
-docker load -i e926-2-tg_v1.2.tar
+docker load -i e621-2-tg_v1.2.tar
 ```
 
 Default config will be provided in this image. The only way to change it is to attach to the container running this image.
@@ -122,9 +122,9 @@ docker exec -it <container> ash
 
 When running, you must specify [timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones#List) and phone number (without any spaces/symbols) via environment variables.
 ```shell
-docker run -e "TZ=Europe/London" -e "PHONE=1234567890" e926-2-tg
+docker run -e "TZ=Europe/London" -e "PHONE=1234567890" e621-2-tg
 ```
-Also, you can specify [LOG_LEVEL](https://docs.python.org/3.11/library/logging.html#logging-levels).
+Additionally, you can specify [LOG_LEVEL](https://docs.python.org/3.11/library/logging.html#logging-levels).
 
 
 ## Scheduling
@@ -136,9 +136,9 @@ The bot checks daily if the schedule limit is reached. If not, it will add posts
 
 ## Blacklist
 
-Blacklist is made by hand to support multiple entries. It works as one on [e926.net](https://e926.net/help/blacklist), but tag syntax differs a bit.
+Blacklist is made by hand to support multiple entries. It works as one on [e621.net](https://e621.net/help/blacklist), but tag syntax differs a bit.
 
-It supports `-` (not) operator, but does not support the `~` (or), `*` (wildcard) and `...` (range) operators. [^3]
+It supports `-` (not) and `*` (wildcard) operators, but does not support the `~` (or), `(` parenthesis `)`,  and `...` (range) operators. [^3]
 
 All tags in `"tags"` can be written without any prefixes.
 ```json
@@ -146,28 +146,77 @@ All tags in `"tags"` can be written without any prefixes.
     "id": 123456,
     "created_at": "...",
     "updated_at": "...",
-    "tags": {
-        "general": ["..."],
-        "artist": ["..."],
-        "copyright": ["..."],
-        "character": ["..."],
-        "species": ["..."],
-        "invalid": ["..."],
-        "meta": ["..."],
-        "lore": ["..."]
-    },
     "change_seq": 123456,
-    "rating": "s",
-    "fav_count": 123456,
-    "approver_id": 123456,
+    "files": {
+      "meta": {
+        "md5": "...",
+        "ext": "...",
+        "size": 123456,
+        "duration": 123.456,
+        "has_sample": false
+      },
+      "original": {
+        "width": 123456,
+        "height": 123456,
+        "url": "..."
+      },
+      "preview": {
+        "width": 123456,
+        "height": 123456,
+        "jpg": "...",
+        "webp": "..."
+      },
+      "sample": {
+        "width": 123456,
+        "height": 123456,
+        "jpg": "...",
+        "webp": "..."
+      }
+    },
     "uploader_id": 123456,
+    "uploader_name": "...",
+    "approver_id": 123456,
+    "stats": {
+      "score": {
+        "up": 123456,
+        "down": -123456,
+        "total": 123456
+      },
+      "fav_count": 123456,
+      "is_favorited": false,
+      "vote": 123456,
+      "comment_count": 123456,
+      "hotness": 123.456
+    },
+    "flags": {
+      "pending": false,
+      "flagged": false,
+      "note_locked": false,
+      "status_locked": false,
+      "rating_locked": false,
+      "deleted": false
+    },
+    "has": {
+      "parent": false,
+      "children": false,
+      "active_children": false,
+      "notes": false,
+      "sample": false
+    },
+    "relationships": {
+      "parent_id": 123456,
+      "children": [ 123456 ]
+    },
+    "pools": [ 123456 ],
+    "rating": "...",
+    "locked_tags": [ "..." ],
+    "sources": [ "..." ],
     "description": "...",
-    "comment_count": 123456,
-    "has_notes": false
-}
+    "tags": [ "..." ]
+  }
 ```
 
-Post-related tags like `rating` must be written like this:
+Post-related tags must be written like this:
 ```json
 {
     "blacklist": [
@@ -180,8 +229,8 @@ For example:
 ```json
 {
     "blacklist": [
-        "-id:123456 fav_count:123456",
-        "approver_id:123456"
+        "-id:123456 stats:fav_count:123456",
+        "approver_id:123456 has:parent:false"
     ]
 }
 ```
@@ -201,7 +250,7 @@ Logs are stored in `app/logs/`. There are two files:
     - You can't use Anything() in JSON
     - Bool literals (True, False) are written in lowercase (true, false) in JSON
 [^2]: [`resolve_peer()` — Pyrogram documentation](https://docs.pyrogram.org/api/methods/resolve_peer) 
-[^3]: [e926 search cheatsheet](https://e926.net/help/cheatsheet)
-[^4]: [e926 limits](https://e926.net/help/api#posts_list)
+[^3]: [e621 search cheatsheet](https://e621.net/help/cheatsheet)
+[^4]: [e621 limits](https://e621.net/help/api#posts_list)
 [^5]: [Telegram limits](https://limits.tginfo.me/)
-[^6]: [`datetime` — Python 3.11 documentation](https://docs.python.org/3.11/library/datetime.html#timedelta-objects)
+[^6]: [`datetime` — Python 3.12 documentation](https://docs.python.org/3.12/library/datetime.html#timedelta-objects)

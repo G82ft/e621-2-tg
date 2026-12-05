@@ -5,7 +5,7 @@ from json import load, dump
 
 from classes.anything import Anything
 
-DEFAULT: dict[str: int | str | list[str | dict[str: str]]] = {
+DEFAULT: dict[str, str | int | bool | Anything | list[str]] = {
     "peer": "me",
     "tags": "order:score meme",
     "post": "preview",
@@ -27,17 +27,26 @@ DEFAULT: dict[str: int | str | list[str | dict[str: str]]] = {
     "reversed": False
 }
 
-cached: dict[str: bool | int | str | list[str]] = {}
+cached: dict[str, str | int | bool | Anything | list[str]] = {}
 
 
 def get(key: str, *,
-        config_path: str = "config.json") -> int | Anything | str | list[str | dict[str: str]]:
+        config_path: str = "config.json") -> str | int | bool | Anything | list[str]:
+    """
+    If the key is not present in the DEFAULT variable, KeyError is raised.
+    If the key "config_path", config_path parameter is returned.
+    If the key is "start_id" and "use_last_id" is true, then the value for last_id is returned.
+
+    :param key: Configuration parameter name
+    :param config_path: Config file path
+    :return: Configuration parameter value
+    """
     if key == "config_path":
         return config_path
     if key not in DEFAULT:
         raise KeyError(key)
     elif key == "start_id":
-        if get("use_last_id") and (last_id := get_last_id()) is not None:
+        if get("use_last_id", config_path=config_path) and (last_id := get_last_id()) is not None:
             return last_id
 
     global cached
@@ -50,10 +59,16 @@ def get(key: str, *,
 
 
 def get_schedule(start_from: datetime):
+    """
+    Infinite schedule generator
+
+    :param start_from: Datetime to start from (i.e. now or latest post)
+    """
     schedule: list = get("schedule").copy()
     schedule.sort()
     start_from = start_from.replace(microsecond=0)
 
+    # Iterate until the latest time is reached (if the scheduling stopped in the middle of the schedule)
     for i, time in enumerate(schedule):
         parsed = datetime.strptime(time, "%H:%M:%S")
         dt_time = timedelta(hours=start_from.hour, minutes=start_from.minute, seconds=start_from.second)
@@ -64,8 +79,10 @@ def get_schedule(start_from: datetime):
         start_from = start_from + timedelta(days=1)
         i = 0
 
+    # Used only as a day counter, scheduling time is modified using replaced()
     start_from = start_from.replace(hour=0, minute=0, second=0)
 
+    # [''] is a mark for the end of the schedule. When it is reached, a day is added
     for time in chain(schedule[i:] + [''], cycle(schedule + [''])):
         if not time:
             start_from = start_from + timedelta(days=1)

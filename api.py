@@ -1,3 +1,5 @@
+import json
+import re
 from time import sleep
 from unittest import TestCase
 from urllib.parse import quote_plus
@@ -8,9 +10,9 @@ import config
 from logs import get_logger
 
 s = requests.Session()
-s.headers["user-agent"] = "e926-2-tg-bot/test (by G82ft)"
+s.headers["user-agent"] = "e621-2-tg-bot/test (by G82ft)"
 
-ORIGIN: str = "https://e926.net"
+ORIGIN: str = "https://e621.net"
 DEFAULT_LIMIT: int = 75
 LIMIT: int = 320
 
@@ -18,6 +20,10 @@ logger = get_logger(__name__)
 
 
 def get_posts(tags: str, validate: bool = False):
+    """
+    :param tags: Search request
+    :param validate: Skip blacklist check
+    """
     posts: list
 
     start = (config.get("start_page") * DEFAULT_LIMIT // LIMIT) or 1
@@ -33,12 +39,9 @@ def get_posts(tags: str, validate: bool = False):
         else:
             url = f'{ORIGIN}/posts.json?tags={quote_plus(tags)}&page={page}&limit={LIMIT}'
         logger.debug(url)
-        sleep(0.5)  # Rate limit (https://e926.net/help/api; Basic concepts > Rate limiting)
+        sleep(0.5)  # Rate limit (https://e621.net/help/api; Basic concepts > Rate limiting)
 
-        if "posts" not in (res := s.get(url).json()):
-            logger.error(f'Failed to get posts: {res}')
-            return
-        posts = res["posts"]
+        posts = s.get(url).json()
         if not posts:
             logger.warning(f'No posts found with tags "{tags}"')
             return
@@ -59,11 +62,21 @@ def get_posts(tags: str, validate: bool = False):
 
 
 def is_blacklisted(post: dict, blacklist: list[str]) -> bool:
+    """
+    :param post: Post information to check
+    :param blacklist: Blacklist to check against
+    """
     return any(is_match(post, entry) for entry in blacklist)
 
 
 def is_match(post: dict, entry: str) -> bool:
-    tags: tuple[str] = get_tags(post)
+    """
+
+    :param post: Post information to check
+    :param entry: Blacklist entry to check against
+    :return:
+    """
+    tags: tuple[str] = post["tags"]
 
     results: list[bool] = []
     for tag in entry.split():
@@ -74,12 +87,13 @@ def is_match(post: dict, entry: str) -> bool:
             tag = tag[1:]
             invert = True
 
-        result: bool = tag in tags
+        if '*' in tag:
+            result: bool = any(re.match(tag.replace('*', '.*'), i) for i in tags)
+        else:
+            result: bool = tag in tags
         if ":" in tag:
-            key, value = tag.split(":")
-            if key not in post:
-                raise KeyError(key)
-            result = type(post[key])(value) == post[key]
+            key, value = tag.rsplit(":", 1)
+            result = value == json.dumps(resolve_key(post, key))
 
         result = invert ^ result
 
@@ -88,14 +102,20 @@ def is_match(post: dict, entry: str) -> bool:
     return all(results) and bool(results)
 
 
-def get_tags(post: dict) -> tuple[str]:
-    tags: dict[str: list] = post["tags"]
-    return tuple(
-        tags["general"] + tags["artist"]
-        + tags["copyright"] + tags["character"]
-        + tags["species"]
-        + tags["meta"] + tags["lore"]
-    )
+def resolve_key(data: dict, key: str):
+    """
+    Resolves the key with colons by separating it. For example:
+    data =  {"1": {"2": "3"}}
+    If you pass "1:2" and {"1": {"2": "3"}}
+
+    :raise KeyError:
+    :param data: Data to get the value form
+    :param key: Key
+    """
+    if ":" not in key:
+        return data[key]
+
+    return resolve_key(data[key.split(':')[0]], key[key.index(':') + 1:])
 
 
 class Test(TestCase):
