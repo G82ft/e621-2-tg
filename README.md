@@ -89,7 +89,7 @@ python3 validator.py [config]
 
 There are two ways to get an image:
 - Build from source code
-- Load exported image from the [releases page](https://github.com/G82ft/e621-2-tg/releases)
+- Load exported image from the [releases page](https://github.com/G82ft/e621-2-tg/releases/latest)
 
 ### Building from source code
 
@@ -110,7 +110,7 @@ docker build . -t e621-2-tg
 
 Download the image from the [releases page](https://github.com/G82ft/e621-2-tg/releases). To load the image use:
 ```shell
-docker load -i e621-2-tg_v1.2.tar
+docker load -i e621-2-tg_v2.0.tar
 ```
 
 Default config will be provided in this image. The only way to change it is to attach to the container running this image.
