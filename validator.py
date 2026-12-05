@@ -130,7 +130,7 @@ def check_tags(tags: str, name: str = "tags") -> str:
     try:
         next(get_posts(tags, validate=True))
     except StopIteration:
-        return f'{name} "{tags}" doesn\'t match any posts.'
+        return f"{name} \"{tags}\" doesn't match any posts."
 
     return ''
 
